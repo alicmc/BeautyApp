@@ -26,7 +26,7 @@ export default async function Catalog({searchParams}) {
   const latest = await db.review.findMany({take:3,where:listed,orderBy:{updatedAt:'desc'},include:{profile:{select:{name:true}},product:{select:{slug:true,name:true,brand:true}}}})
   // Weighted toward 3.5 stars so a couple of 5-star reviews don't outrank well-reviewed products.
   const weighted = p => (p.reviews.reduce((sum,r)=>sum+r.stars,0)+3.5*3)/(p.reviews.length+3)
-  const topRated = all.filter(p=>p.reviews.length).sort((a,b) => weighted(b)-weighted(a) || b.reviews.length-a.reviews.length).slice(0,5)
+  const topRated = all.filter(p=>p.reviews.length).sort((a,b) => weighted(b)-weighted(a) || b.reviews.length-a.reviews.length).slice(0,10)
   const [reviewCount,reviewerCount] = await Promise.all([db.review.count({where:listed}),db.review.findMany({where:listed,distinct:['profileId'],select:{profileId:true}}).then(r=>r.length)])
   const fields = {pattern:'patterns',porosity:'porosities',density:'densities',tag:'tags'}
   // Filters are "any of": a product matches when it fits at least one pick, and fitting more picks ranks it higher.
