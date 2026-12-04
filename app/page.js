@@ -14,7 +14,12 @@ export default async function Catalog({searchParams}) {
   const rank = p => order.includes(p.slug)?order.indexOf(p.slug):3
   results.sort((a,b)=>rank(a)-rank(b))
   return <><Header/><main>
-    <h1>Find your curl crush.</h1>
+    <section className="catalog-cover">
+      <div className="cover-copy">
+        <h1>Find your<br/><em>curl crush.</em></h1>
+        <p>Find curl care reviewed by people with hair like yours.</p>
+      </div>
+    </section>
     <form action="/" className="finder"><div className="searchline"><label className="searchbox"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search products or brands" name="q" defaultValue={q} placeholder="Search products or brands"/></label><button>Search</button></div>
     <details className="filters" open={Object.keys(active).length>0 || undefined}><summary>Filters{Object.keys(active).length?' · '+Object.keys(active).length:''}</summary><div className="filtergrid">{filters.map(([key,label,opts])=><label key={key}>{label}<select name={key} defaultValue={active[key]||''}><option value="">Any</option>{opts.map(v=><option key={v}>{v}</option>)}</select></label>)}</div><button>Apply filters</button></details></form>
     <div className="results"><h2>{results.length} {results.length===1?'product':'products'}</h2>{(q || Object.keys(active).length>0)&&<Link href="/">Clear search &amp; filters</Link>}</div>
