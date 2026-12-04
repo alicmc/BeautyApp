@@ -4,7 +4,7 @@ import { SortSelect } from '../components/sort-select'
 import { db } from '../lib/data'
 import { patterns, levels, tags, types } from '../lib/options.mjs'
 const filters = [['type','Product type',types],['pattern','Curl pattern',patterns],['porosity','Porosity',levels],['density','Density',levels],['tag','Tags',tags]]
-const sortOptions = {bestseller:'Bestseller rank', name:'Product name A–Z', brand:'Brand A–Z', rating:'Highest rated'}
+const sortOptions = {bestseller:'Most popular', name:'Product name A–Z', brand:'Brand A–Z', rating:'Highest rated'}
 const alphabetical = new Intl.Collator('en', {sensitivity:'base',numeric:true})
 function average(product) {
   return product.reviews.length ? product.reviews.reduce((sum,r) => sum+r.stars,0)/product.reviews.length : 0
@@ -24,8 +24,9 @@ export default async function Catalog({searchParams}) {
   return <><Header/><main>
     <section className="catalog-cover">
       <div className="cover-copy">
-        <h1>Find your<br/><em>curl crush.</em></h1>
-        <p>Explore 100 curl-care products from <a href="https://curlwarehouse.com/collections/all?sort_by=best-selling">Curl Warehouse’s bestseller list</a>, in sales order as of December 3, 2026.</p>
+        <h1>Real reviews<br/><em>for real curls.</em></h1>
+        <p>Not a store. Read honest reviews of 100 curl products, rated by people with hair like yours.</p>
+        <p className="cover-links"><Link className="button" href="/profile">Add your hair profile</Link></p>
       </div>
     </section>
     <form action="/" className="finder"><input type="hidden" name="sort" value={sort}/><div className="searchline"><label className="searchbox"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search products or brands" name="q" defaultValue={q} placeholder="Search products or brands"/></label><button>Search</button></div>
@@ -37,6 +38,6 @@ export default async function Catalog({searchParams}) {
         <SortSelect value={sort} options={sortOptions}/>
       </form>
     </div>
-    {results.length ? <section className="gallery" aria-label="Product results">{results.map(p=><ProductCard key={p.slug} product={p}/>)}</section> : <p>Try another product name or loosen your filters.</p>}
+    {results.length ? <><p className="muted note">Products are listed from <a href="https://curlwarehouse.com/collections/all?sort_by=best-selling">Curl Warehouse’s bestsellers</a> (Dec 3, 2026). We don’t sell anything here.</p><section className="gallery" aria-label="Product results">{results.map(p=><ProductCard key={p.slug} product={p}/>)}</section></> : <p>Try another product name or loosen your filters.</p>}
   </main></>
 }

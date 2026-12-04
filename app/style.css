@@ -118,3 +118,4 @@ button:hover,.button:hover{background:#65331f}button:disabled{opacity:.65}
 .results { flex-wrap: wrap; }
 .sort-control { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .sort-control select { width: auto; margin: 0; }
+.cover-links{margin-top:14px}.note{margin:0 0 14px}
