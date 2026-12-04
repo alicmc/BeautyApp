@@ -51,17 +51,19 @@ export default async function Catalog({searchParams}) {
   const shown = [...new Set([1,page-1,page,page+1,pages])].filter(n=>n>=1&&n<=pages).sort((a,b)=>a-b)
   const browsing = q || filtering
   return <><Header/><main>
-    <section className="intro">
-      <h1>What actually works for <em>your curls.</em></h1>
-      <p>Honest reviews from people with hair like yours. {reviewCount} {reviewCount===1?'review':'reviews'} from {reviewerCount} {reviewerCount===1?'curly':'curlies'} so far.</p>
-      <p className="cover-links"><Link className="button" href="/profile">Add your hair type</Link></p>
-    </section>
-    {!browsing && <div className="feed-layout">
-      <section aria-label="Latest reviews"><h2 className="section-title">Fresh from the community</h2>
-        {latest.length?latest.map(r=><ReviewQuote key={r.id} review={r}/>):<p className="muted">No reviews yet. Be the first!</p>}</section>
-      <aside aria-label="Top rated"><h2 className="section-title">Top rated</h2>
-        <div className="rows">{topRated.length?topRated.map((p,i)=><ProductRow key={p.slug} product={p} rank={i+1}/>):<p className="muted">Ratings will show up here.</p>}</div></aside>
-    </div>}
+    <div className={browsing?'top-layout solo':'top-layout'}>
+      <div className="top-main">
+        <section className="intro">
+          <h1>What actually works for <em>your curls.</em></h1>
+          <p>Honest reviews from people with hair like yours. {reviewCount} {reviewCount===1?'review':'reviews'} from {reviewerCount} {reviewerCount===1?'curly':'curlies'} so far.</p>
+          <p className="cover-links"><Link className="button" href="/profile">Add your hair type</Link></p>
+        </section>
+        {!browsing && <section aria-label="Latest reviews"><h2 className="section-title">Fresh from the community</h2>
+          {latest.length?latest.map(r=><ReviewQuote key={r.id} review={r}/>):<p className="muted">No reviews yet. Be the first!</p>}</section>}
+      </div>
+      {!browsing && <aside aria-label="Top rated"><h2 className="section-title">Top rated</h2>
+        <div className="rows">{topRated.length?topRated.map((p,i)=><ProductRow key={p.slug} product={p} rank={i+1}/>):<p className="muted">Ratings will show up here.</p>}</div></aside>}
+    </div>
     <h2 className="section-title browse-title" id="browse">{browsing?'Search results':'Browse all products'}</h2>
     <LiveForm auto className="finder"><input type="hidden" name="sort" value={requested ?? ''}/><div className="searchline"><label className="searchbox"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search products or brands" name="q" defaultValue={q} placeholder="Search products or brands"/></label><button>Search</button></div>
     <FilterPanel filters={filters} active={active}/></LiveForm>
