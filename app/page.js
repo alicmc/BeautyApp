@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Header, ProductCard } from '../components/ui'
+import { Header, ProductCard, HotCard } from '../components/ui'
+import { HotScroller } from '../components/hot-scroller'
 import { SortSelect } from '../components/sort-select'
 import { db } from '../lib/data'
 import { patterns, levels, tags, types } from '../lib/options.mjs'
@@ -17,7 +18,8 @@ export default async function Catalog({searchParams}) {
   const sort = typeof params.sort==='string' && Object.hasOwn(sortOptions,params.sort) ? params.sort : 'bestseller'
   const all = await db.product.findMany({where:{bestsellerRank:{not:null}},include:{reviews:{select:{stars:true}}},orderBy:{bestsellerRank:'asc'}})
   const latest = await db.review.findMany({take:6,where:{product:{bestsellerRank:{not:null}}},orderBy:{updatedAt:'desc'},include:{profile:{select:{name:true}},product:{select:{slug:true,name:true,brand:true}}}})
-  const hot = [...all].sort((a,b) => b.reviews.length-a.reviews.length || average(b)-average(a) || a.bestsellerRank-b.bestsellerRank).slice(0,4)
+  const hot = [...all].sort((a,b) => b.reviews.length-a.reviews.length || average(b)-average(a) || a.bestsellerRank-b.bestsellerRank).slice(0,10)
+  const hotReviews = await db.review.findMany({where:{productSlug:{in:hot.map(p=>p.slug)}},orderBy:{updatedAt:'desc'},include:{profile:{select:{name:true}}}})
   const fields = {pattern:'patterns',porosity:'porosities',density:'densities',tag:'tags'}
   const results = all.filter(p=>(p.name+' '+p.brand).toLowerCase().includes(q.toLowerCase()) && Object.entries(active).every(([key,v])=>key==='type'?p.type===v:p[fields[key]].includes(v)))
   if (sort==='name') results.sort((a,b) => alphabetical.compare(a.name,b.name))
@@ -33,7 +35,7 @@ export default async function Catalog({searchParams}) {
     </section>
     <form action="/" className="finder"><input type="hidden" name="sort" value={sort}/><div className="searchline"><label className="searchbox"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search products or brands" name="q" defaultValue={q} placeholder="Search products or brands"/></label><button>Search</button></div>
     <details className="filters" open={Object.keys(active).length>0 || undefined}><summary>Filters{Object.keys(active).length?' · '+Object.keys(active).length:''}</summary><div className="filtergrid">{filters.map(([key,label,opts])=><label key={key}>{label}<select name={key} defaultValue={active[key]||''}><option value="">Any</option>{opts.map(v=><option key={v}>{v}</option>)}</select></label>)}</div><button>Apply filters</button></details></form>
-    {!q && !Object.keys(active).length && <section className="hot" aria-label="Hot products"><h2>Hot right now <span aria-hidden="true">♡</span></h2><div className="hot-row">{hot.map(p=><div key={p.slug} className="hot-item"><ProductCard product={p}/></div>)}</div></section>}
+    {!q && !Object.keys(active).length && <section className="hot" aria-label="Hot products"><h2>Hot right now <span aria-hidden="true">♡</span></h2><HotScroller>{hot.map((p,i)=><HotCard key={p.slug} product={p} rank={i+1} review={hotReviews.find(r=>r.productSlug===p.slug)}/>)}</HotScroller></section>}
     <div className="results"><h2>{results.length} {results.length===1?'product':'products'}</h2>{(q || Object.keys(active).length>0)&&<Link href={sort==='bestseller'?'/':'/?sort='+sort}>Clear search &amp; filters</Link>}
       <form action="/">
         {q && <input type="hidden" name="q" value={q}/>}

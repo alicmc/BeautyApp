@@ -17,3 +17,12 @@ export function ProductArt({product:p}) {
 export function ProductCard({product:p}) {
   return <Link href={'/products/'+p.slug} className="product-card"><ProductArt product={p}/><div className="card-copy"><small>{p.brand} · {p.type}</small><h2>{p.name}</h2><span className="score">{rating(p.reviews)}</span></div></Link>
 }
+export function HotCard({product:p,rank,review}) {
+  return <div className="hot-item">
+    <span className="hot-rank" aria-label={'Number '+rank}>#{rank}</span>
+    <ProductCard product={p}/>
+    <div className="hot-pop" aria-hidden="true">{review
+      ? <><span className="score">{'★'.repeat(review.stars)}{'☆'.repeat(5-review.stars)}</span><p>“{review.body.length>140?review.body.slice(0,140).trimEnd()+'…':review.body}”</p><small>{review.profile.name} · {review.pattern} curls</small></>
+      : <><span className="score">No reviews yet</span><p>Be the first to tell curls like yours how it worked.</p></>}</div>
+  </div>
+}
