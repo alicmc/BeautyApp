@@ -38,6 +38,6 @@ export default async function Catalog({searchParams}) {
         <SortSelect value={sort} options={sortOptions}/>
       </form>
     </div>
-    {results.length ? <><p className="muted note">Products are listed from <a href="https://curlwarehouse.com/collections/all?sort_by=best-selling">Curl Warehouse’s bestsellers</a> (Dec 3, 2026). We don’t sell anything here.</p><section className="gallery" aria-label="Product results">{results.map(p=><ProductCard key={p.slug} product={p}/>)}</section></> : <p>Try another product name or loosen your filters.</p>}
+    {results.length ? <section className="gallery" aria-label="Product results">{results.map(p=><ProductCard key={p.slug} product={p}/>)}</section> : <p>Try another product name or loosen your filters.</p>}
   </main></>
 }
