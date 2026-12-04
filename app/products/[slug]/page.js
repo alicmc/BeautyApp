@@ -12,8 +12,13 @@ export default async function Product({params,searchParams}) {
   const mine = reviews.some(r=>r.profileId===profile?.id)
   return <><Header/><main><Link href="/" className="back">‹ Products</Link><div className="split"><ProductArt product={p}/><section>
     <small>{p.brand} · {p.type}</small><h1>{p.name}</h1><span className="score">{rating(reviews)}</span><p>{p.description}</p>
-    <h2>Who it suits</h2><p>{p.patterns.join(', ')} curls<br/>{p.porosities.join(' / ')} porosity · {p.densities.join(' / ')} density</p>
-    <div className="chips">{p.tags.map(t=><span key={t}>{t}</span>)}</div><details className="ingredients"><summary>Ingredients</summary><p>{p.ingredients}</p></details>
+    <h2>Who it suits</h2><p>{[
+      p.patterns.length && p.patterns.join(', ')+' curls',
+      p.porosities.length && p.porosities.join(' / ')+' porosity',
+      p.densities.length && p.densities.join(' / ')+' density'
+    ].filter(Boolean).join(' · ') || 'Hair traits have not been specified.'}</p>
+    <div className="chips">{p.tags.map(t=><span key={t}>{t}</span>)}</div><details className="ingredients"><summary>Ingredients</summary><p>{p.ingredients || 'See the retailer listing or product label for ingredients.'}</p></details>
+    {p.sourceUrl && <p><a href={p.sourceUrl}>View product at Curl Warehouse</a></p>}
   </section></div><section id="reviews"><div className="results"><h2>Reviews</h2><Link className="button" href={'/products/'+slug+'/review'}>{mine?'Edit your review':'Write a review'}</Link></div>
     {query.posted==='1'&&<p role="status">Your review is live. ♡</p>}
     <div className="match"><h3>Curls like yours</h3>{profile?<p>{similar.length?rating(similar):'No matching reviews yet.'} · Matches at least two of your three hair traits.</p>:<p><Link href="/profile">Add your hair profile</Link> to see ratings from people with similar curls.</p>}</div>

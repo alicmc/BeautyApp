@@ -1,6 +1,6 @@
 # Curl Crush ♡
 
-Curl Crush is a responsive curly-hair product directory built with Next.js, React, and Prisma. It ships with seven fictional products and sample reviews. Search by brand or product name and combine filters for product type, curl pattern, porosity, density, and tags.
+Curl Crush is a responsive curly-hair product directory built with Next.js, React, and Prisma. It ships with the first 100 distinct curl-care formulas in the [Curl Warehouse bestseller collection](https://curlwarehouse.com/collections/all?sort_by=best-selling) on December 3, 2026. The snapshot skips accessories, kits and repeat sizes. Separately listed fragrance-free formulas are included. Product facts and ingredient lists come from the linked retailer listings. Unspecified hair traits stay empty, and ratings come from local reviews. Older demo records remain accessible by their original links. Search by brand or product name and combine filters for product type, curl pattern, porosity, density, and tags.
 
 ## Run locally
 

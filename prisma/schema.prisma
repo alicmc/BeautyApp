@@ -17,6 +17,8 @@ model Product {
   porosities  Json
   densities   Json
   tags        Json
+  sourceUrl      String?
+  bestsellerRank Int?
   reviews     Review[]
 }
 model Profile {

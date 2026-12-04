@@ -7,17 +7,14 @@ export default async function Catalog({searchParams}) {
   const params = await searchParams
   const q = typeof params.q==='string' ? params.q.trim() : ''
   const active = Object.fromEntries(filters.filter(([key,,opts])=>opts.includes(params[key])).map(([key])=>[key,params[key]]))
-  const all = await db.product.findMany({include:{reviews:{select:{stars:true}}},orderBy:[{type:'asc'},{name:'asc'}]})
+  const all = await db.product.findMany({where:{bestsellerRank:{not:null}},include:{reviews:{select:{stars:true}}},orderBy:{bestsellerRank:'asc'}})
   const fields = {pattern:'patterns',porosity:'porosities',density:'densities',tag:'tags'}
   const results = all.filter(p=>(p.name+' '+p.brand).toLowerCase().includes(q.toLowerCase()) && Object.entries(active).every(([key,v])=>key==='type'?p.type===v:p[fields[key]].includes(v)))
-  const order = ['ribbon-whip','cloud-foam','velvet-volume']
-  const rank = p => order.includes(p.slug)?order.indexOf(p.slug):3
-  results.sort((a,b)=>rank(a)-rank(b))
   return <><Header/><main>
     <section className="catalog-cover">
       <div className="cover-copy">
         <h1>Find your<br/><em>curl crush.</em></h1>
-        <p>Find curl care reviewed by people with hair like yours.</p>
+        <p>Explore 100 curl-care products from <a href="https://curlwarehouse.com/collections/all?sort_by=best-selling">Curl Warehouse’s bestseller list</a>, in sales order as of December 3, 2026.</p>
       </div>
     </section>
     <form action="/" className="finder"><div className="searchline"><label className="searchbox"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search products or brands" name="q" defaultValue={q} placeholder="Search products or brands"/></label><button>Search</button></div>
