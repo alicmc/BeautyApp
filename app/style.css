@@ -145,3 +145,8 @@ button:hover,.button:hover{background:#65331f}button:disabled{opacity:.65}
 .pager a,.pager>span[aria-disabled]{min-width:40px;height:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;color:var(--clay);text-decoration:none;background:#fffcf7}
 .pager a:hover{border-color:#967661}.pager a[aria-current=page]{background:var(--clay);color:#fff;border-color:var(--clay)}.pager>span[aria-disabled]{color:#a8998c;background:transparent}.pager .gap{color:#67584d}
 @media(max-width:600px){.pager a,.pager>span[aria-disabled]{min-width:36px;height:38px;padding:0 9px}}
+
+.filter-hint{margin:2px 0 10px;font-size:.9rem}.chipgroup{margin:0 0 14px}.chipgroup legend{font-weight:650;font-size:.9rem;margin-bottom:6px}
+.chipset{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-block;margin:0}.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:#fffcf7;cursor:pointer;font-size:.92rem}
+.chip:hover span{border-color:#967661}.chip input:checked+span{background:var(--clay);border-color:var(--clay);color:#fff}.chip input:focus-visible+span{outline:2px solid var(--clay);outline-offset:2px}
