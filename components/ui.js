@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { currentProfile, rating } from '../lib/data'
-export async function Header({profile=false}) {
+export async function Header({profile=false, current=profile?'profile':'home'}) {
   const me = await currentProfile()
-  return <header><div className="mast"><Link className="logo" href="/">Curl Crush ♡</Link><nav aria-label="Main navigation"><Link aria-current={profile?undefined:'page'} href="/">Products</Link><Link aria-current={profile?'page':undefined} href={me?.username?'/profile':'/login'}>{me?.username?'@'+me.username:'Log in'}</Link></nav></div></header>
+  const tab = name => current===name ? 'page' : undefined
+  return <header><div className="mast"><Link className="logo" href="/">Curl Crush ♡</Link><nav aria-label="Main navigation"><Link aria-current={tab('home')} href="/">Home</Link><Link aria-current={tab('search')} href="/search">Search</Link><Link aria-current={tab('profile')} href={me?.username?'/profile':'/login'}>{me?.username?'@'+me.username:'Log in'}</Link></nav></div></header>
 }
 export function ProductArt({product:p}) {
   if (p.bestsellerRank != null) {

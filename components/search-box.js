@@ -4,13 +4,13 @@ import { useEffect, useRef } from 'react'
 const ease = t => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x) }
 
 // Warms the page background as the search bar scrolls up into view, peaking while it sits mid-screen
-// and fading back once you scroll past it into the products. Off while a search or filters are applied.
-export function SearchBox({defaultValue, quiet}) {
+// and fading back once you scroll past it into the products. Only on when `tint` is set.
+export function SearchBox({defaultValue, tint}) {
   const box = useRef(null)
 
   useEffect(() => {
     const root = document.documentElement
-    if (quiet) { root.style.setProperty('--tint', 0); return }
+    if (!tint) { root.style.setProperty('--tint', 0); return }
     let frame = 0
     const update = () => {
       frame = 0
@@ -28,7 +28,7 @@ export function SearchBox({defaultValue, quiet}) {
       cancelAnimationFrame(frame)
       root.style.setProperty('--tint', 0)
     }
-  }, [quiet])
+  }, [tint])
 
   return <label ref={box} className="searchbox">
     <span aria-hidden="true">⌕</span>

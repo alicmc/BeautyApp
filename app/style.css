@@ -160,7 +160,7 @@ button:hover,.button:hover{background:#65331f}button:disabled{opacity:.65}
 .drop-toggle:hover{background:#f6eee3;border-color:#967661}
 .drop-toggle.on{border-color:var(--clay);color:var(--clay);background:#f8ece4}
 .drop-toggle[aria-expanded=true]{border-color:var(--clay);background:#f6eee3}
-.drop-toggle .caret{font-size:.8rem;color:#967661;transition:transform .15s}.drop-toggle[aria-expanded=true] .caret{transform:rotate(180deg)}
+.drop-toggle .caret{width:11px;height:8px;margin-left:-2px;color:#967661;transition:transform .2s}.drop-toggle.on .caret{color:var(--clay)}.drop-toggle[aria-expanded=true] .caret{transform:rotate(180deg)}
 .drop-menu{position:absolute;z-index:20;top:calc(100% + 6px);left:0;width:max-content;min-width:220px;max-width:min(380px,calc(100vw - 36px));margin:0;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fffcf7;box-shadow:0 12px 30px #3529211f;animation:drop-in .14s ease-out}
 .drop-menu[hidden]{display:none}
 .drop-menu legend{float:left;width:100%;padding:0;margin-bottom:10px;font-size:.88rem;font-weight:650}.drop-menu legend .muted{font-weight:400;font-size:.85rem}
@@ -175,3 +175,4 @@ button:hover,.button:hover{background:#65331f}button:disabled{opacity:.65}
 /* Page background warms as the search bar scrolls into view (--tint 0–1 is set by SearchBox) */
 body,header{background:color-mix(in srgb,#f2cfb8 calc(var(--tint,0) * 100%),var(--shell));transition:background-color .3s ease-out}
 @media(prefers-reduced-motion:reduce){.drop-menu{animation:none}}
+.search-title{font-weight:400;font-size:clamp(2.2rem,4vw,3.2rem);margin-bottom:22px}

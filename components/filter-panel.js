@@ -33,7 +33,7 @@ export function FilterPanel({filters, active}) {
       return <div key={key} className="dropdown">
         <button type="button" className={picked.length ? 'drop-toggle on' : 'drop-toggle'} aria-expanded={isOpen} aria-controls={'filter-' + key}
           onClick={() => setOpen(isOpen ? null : key)}>
-          {label}{picked.length > 0 && <b className="badge">{picked.length}</b>}<span className="caret" aria-hidden="true">▾</span>
+          {label}{picked.length > 0 && <b className="badge">{picked.length}</b>}<svg className="caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.75 6 6.25l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
         </button>
         <fieldset id={'filter-' + key} className="drop-menu" hidden={!isOpen}>
           <legend>{label} <span className="muted">· pick any</span></legend>
