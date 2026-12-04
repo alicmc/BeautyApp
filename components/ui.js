@@ -14,15 +14,23 @@ export function ProductArt({product:p}) {
   const words = p.name.split(' ')
   return <div aria-hidden="true" className={'art '+p.tone+' shape-'+p.type.toLowerCase()}><div className="bottle"><div className="cap"/><div className="bottle-label"><small>{p.brand}</small><b>{words.slice(0,2).join(' ')}</b><span>{p.type}</span></div></div></div>
 }
-export function ProductCard({product:p}) {
-  return <Link href={'/products/'+p.slug} className="product-card"><ProductArt product={p}/><div className="card-copy"><small>{p.brand} · {p.type}</small><h2>{p.name}</h2><span className="score">{rating(p.reviews)}</span></div></Link>
+const stars = n => '★'.repeat(n)+'☆'.repeat(5-n)
+export function Thumb({product:p}) {
+  return <span className="thumb"><Image src={'/products/'+p.slug+'.webp'} alt="" width={56} height={56} unoptimized/></span>
 }
-export function HotCard({product:p,rank,review}) {
-  return <div className="hot-item">
-    <span className="hot-rank" aria-label={'Number '+rank}>#{rank}</span>
-    <ProductCard product={p}/>
-    <div className="hot-pop" aria-hidden="true">{review
-      ? <><span className="score">{'★'.repeat(review.stars)}{'☆'.repeat(5-review.stars)}</span><p>“{review.body.length>140?review.body.slice(0,140).trimEnd()+'…':review.body}”</p><small>{review.profile.name} · {review.pattern} curls</small></>
-      : <><span className="score">No reviews yet</span><p>Be the first to tell curls like yours how it worked.</p></>}</div>
-  </div>
+export function ReviewQuote({review:r}) {
+  return <article className="quote">
+    <span className="score" role="img" aria-label={r.stars+' out of 5 stars'}>{stars(r.stars)}</span>
+    <blockquote>“{r.body.length>260?r.body.slice(0,260).trimEnd()+'…':r.body}”</blockquote>
+    <p className="byline"><strong>{r.profile.name}</strong> · {r.pattern} curls · {r.porosity.toLowerCase()} porosity</p>
+    <Link className="about" href={'/products/'+r.product.slug+'#reviews'}><Thumb product={r.product}/><span><b>{r.product.name}</b><small>{r.product.brand}</small></span></Link>
+  </article>
+}
+export function ProductRow({product:p,rank}) {
+  return <Link href={'/products/'+p.slug} className="row">
+    {rank!=null&&<span className="row-rank" aria-label={'Number '+rank}>{rank}</span>}
+    <Thumb product={p}/>
+    <span className="row-copy"><b>{p.name}</b><small>{p.brand} · {p.type}</small></span>
+    <span className="row-score">{rating(p.reviews)}</span>
+  </Link>
 }

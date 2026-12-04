@@ -1,6 +1,5 @@
 import Link from 'next/link'
-import { Header, ProductCard, HotCard } from '../components/ui'
-import { HotScroller } from '../components/hot-scroller'
+import { Header, ProductRow, ReviewQuote } from '../components/ui'
 import { SortSelect } from '../components/sort-select'
 import { db } from '../lib/data'
 import { patterns, levels, tags, types } from '../lib/options.mjs'
@@ -17,33 +16,38 @@ export default async function Catalog({searchParams}) {
   const active = Object.fromEntries(filters.filter(([key,,opts])=>opts.includes(params[key])).map(([key])=>[key,params[key]]))
   const sort = typeof params.sort==='string' && Object.hasOwn(sortOptions,params.sort) ? params.sort : 'bestseller'
   const all = await db.product.findMany({where:{bestsellerRank:{not:null}},include:{reviews:{select:{stars:true}}},orderBy:{bestsellerRank:'asc'}})
-  const latest = await db.review.findMany({take:6,where:{product:{bestsellerRank:{not:null}}},orderBy:{updatedAt:'desc'},include:{profile:{select:{name:true}},product:{select:{slug:true,name:true,brand:true}}}})
-  const hot = [...all].sort((a,b) => b.reviews.length-a.reviews.length || average(b)-average(a) || a.bestsellerRank-b.bestsellerRank).slice(0,10)
-  const hotReviews = await db.review.findMany({where:{productSlug:{in:hot.map(p=>p.slug)}},orderBy:{updatedAt:'desc'},include:{profile:{select:{name:true}}}})
+  const listed = {product:{bestsellerRank:{not:null}}}
+  const latest = await db.review.findMany({take:6,where:listed,orderBy:{updatedAt:'desc'},include:{profile:{select:{name:true}},product:{select:{slug:true,name:true,brand:true}}}})
+  const topRated = all.filter(p=>p.reviews.length).sort((a,b) => average(b)-average(a) || b.reviews.length-a.reviews.length).slice(0,5)
+  const [reviewCount,reviewerCount] = await Promise.all([db.review.count({where:listed}),db.review.findMany({where:listed,distinct:['profileId'],select:{profileId:true}}).then(r=>r.length)])
   const fields = {pattern:'patterns',porosity:'porosities',density:'densities',tag:'tags'}
   const results = all.filter(p=>(p.name+' '+p.brand).toLowerCase().includes(q.toLowerCase()) && Object.entries(active).every(([key,v])=>key==='type'?p.type===v:p[fields[key]].includes(v)))
   if (sort==='name') results.sort((a,b) => alphabetical.compare(a.name,b.name))
   if (sort==='brand') results.sort((a,b) => alphabetical.compare(a.brand,b.brand) || alphabetical.compare(a.name,b.name))
   if (sort==='rating') results.sort((a,b) => average(b)-average(a) || b.reviews.length-a.reviews.length)
+  const browsing = q || Object.keys(active).length>0
   return <><Header/><main>
-    <section className="catalog-cover">
-      <div className="cover-copy">
-        <h1>Real reviews<br/><em>for real curls.</em></h1>
-        <p>Not a store. Read honest reviews of 100 curl products, rated by people with hair like yours.</p>
-        <p className="cover-links"><Link className="button" href="/profile">Join and add your hair profile</Link></p>
-      </div>
+    <section className="intro">
+      <h1>What actually works for <em>your curls.</em></h1>
+      <p>Honest reviews from people with hair like yours. {reviewCount} {reviewCount===1?'review':'reviews'} from {reviewerCount} {reviewerCount===1?'curly':'curlies'} so far.</p>
+      <p className="cover-links"><Link className="button" href="/profile">Add your hair type</Link></p>
     </section>
+    {!browsing && <div className="feed-layout">
+      <section aria-label="Latest reviews"><h2 className="section-title">Fresh from the community</h2>
+        {latest.length?latest.map(r=><ReviewQuote key={r.id} review={r}/>):<p className="muted">No reviews yet. Be the first!</p>}</section>
+      <aside aria-label="Top rated"><h2 className="section-title">Top rated</h2>
+        <div className="rows">{topRated.length?topRated.map((p,i)=><ProductRow key={p.slug} product={p} rank={i+1}/>):<p className="muted">Ratings will show up here.</p>}</div></aside>
+    </div>}
+    <h2 className="section-title browse-title" id="browse">{browsing?'Search results':'Browse all products'}</h2>
     <form action="/" className="finder"><input type="hidden" name="sort" value={sort}/><div className="searchline"><label className="searchbox"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search products or brands" name="q" defaultValue={q} placeholder="Search products or brands"/></label><button>Search</button></div>
     <details className="filters" open={Object.keys(active).length>0 || undefined}><summary>Filters{Object.keys(active).length?' · '+Object.keys(active).length:''}</summary><div className="filtergrid">{filters.map(([key,label,opts])=><label key={key}>{label}<select name={key} defaultValue={active[key]||''}><option value="">Any</option>{opts.map(v=><option key={v}>{v}</option>)}</select></label>)}</div><button>Apply filters</button></details></form>
-    {!q && !Object.keys(active).length && <section className="hot" aria-label="Hot products"><h2>Hot right now <span aria-hidden="true">♡</span></h2><HotScroller>{hot.map((p,i)=><HotCard key={p.slug} product={p} rank={i+1} review={hotReviews.find(r=>r.productSlug===p.slug)}/>)}</HotScroller></section>}
-    <div className="results"><h2>{results.length} {results.length===1?'product':'products'}</h2>{(q || Object.keys(active).length>0)&&<Link href={sort==='bestseller'?'/':'/?sort='+sort}>Clear search &amp; filters</Link>}
+    <div className="results"><h2>{results.length} {results.length===1?'product':'products'}</h2>{browsing&&<Link href={sort==='bestseller'?'/':'/?sort='+sort}>Clear search &amp; filters</Link>}
       <form action="/">
         {q && <input type="hidden" name="q" value={q}/>}
         {Object.entries(active).map(([key,value]) => <input key={key} type="hidden" name={key} value={value}/>)}
         <SortSelect value={sort} options={sortOptions}/>
       </form>
     </div>
-    <div className="catalog-layout"><div>{results.length ? <section className="gallery" aria-label="Product results">{results.map(p=><ProductCard key={p.slug} product={p}/>)}</section> : <p>Try another product name or loosen your filters.</p>}</div>
-    <aside className="latest" aria-label="Latest reviews"><h2>Latest reviews</h2>{latest.length?latest.map(r=><Link key={r.id} href={'/products/'+r.product.slug+'#reviews'} className="latest-item"><span className="score" aria-label={r.stars+' out of 5 stars'}>{'★'.repeat(r.stars)}{'☆'.repeat(5-r.stars)}</span><strong>{r.product.name}</strong><small>{r.product.brand}</small><p>{r.body.length>110?r.body.slice(0,110).trimEnd()+'…':r.body}</p><small>{r.profile.name} · {r.pattern} curls</small></Link>):<p className="muted">No reviews yet. Be the first!</p>}</aside></div>
+    {results.length ? <section className="rows" aria-label="Product results">{results.map(p=><ProductRow key={p.slug} product={p}/>)}</section> : <p>Try another product name or loosen your filters.</p>}
   </main></>
 }
