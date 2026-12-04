@@ -15,8 +15,8 @@ button,.button{display:inline-flex;align-items:center;justify-content:center;cur
 button:hover,.button:hover{background:#65331f}button:disabled{opacity:.65}
 .searchline,.results{display:flex;align-items:center;gap:12px}.searchbox{display:flex;align-items:center;flex:1;min-width:0;border-radius:5px;background:var(--soft);padding-left:14px}.searchbox span{font-size:1.65rem}.searchbox input[type=search]{background:transparent;border:0;margin:0}
 .filters{margin-top:12px}.filters summary,.ingredients summary{cursor:pointer;font-weight:650;color:var(--clay);width:fit-content;padding:8px 0}.filtergrid,.hairgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:8px 0 18px}
-.results{justify-content:space-between;margin:23px 0 14px}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-.product-card{display:block;color:inherit;text-decoration:none;background:#fffcf7;border:1px solid var(--line);border-radius:6px;overflow:hidden}.product-card:hover{border-color:#967661}.card-copy{padding:16px 20px 18px}.card-copy h2{font-size:1.7rem;margin:4px 0}.score,.back{color:var(--clay);font-weight:600}.back{display:inline-block;margin:0 0 24px}.muted{color:#67584d;font-size:.93rem}
+.results{justify-content:space-between;margin:23px 0 14px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.product-card{display:block;color:inherit;text-decoration:none;background:#fffcf7;border:1px solid var(--line);border-radius:6px;overflow:hidden}.product-card:hover{border-color:#967661}.card-copy{padding:12px 14px 14px}.card-copy h2{font-size:1.1rem;margin:4px 0}.score,.back{color:var(--clay);font-weight:600}.back{display:inline-block;margin:0 0 24px}.muted{color:#67584d;font-size:.93rem}
 .art {
   --stage: #d6b8a1;
   --shade: #8c4d38;
@@ -78,7 +78,7 @@ button:hover,.button:hover{background:#65331f}button:disabled{opacity:.65}
 .match,.panel,.review{border:1px solid var(--line);padding:22px;border-radius:6px;background:#fffcf7}.match{background:#eee2d3}.match h3{font-size:1.7rem}.match p:last-child,.review p:last-child{margin-bottom:0}.review{margin-top:12px;overflow-wrap:anywhere}.review p{white-space:pre-line}#reviews{margin:30px 0}
 .formstack{display:grid;gap:20px}.hairgrid{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}.formstack button{width:100%}fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin-bottom:6px}.tagchoices label{display:flex;align-items:center;gap:5px;cursor:pointer}.tagchoices input{margin:0;accent-color:var(--clay)}
 .rating{display:flex}.rating label{position:relative;cursor:pointer}.rating input{position:absolute;opacity:0}.rating span{display:grid;place-items:center;width:43px;height:44px;color:#8a796d;font-size:2rem}.rating:has(input:checked) label:has(~label input:checked) span,.rating input:checked+span{color:var(--clay)}.rating input:focus-visible+span{outline:2px solid var(--clay)}
-@media(max-width:800px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.filtergrid{grid-template-columns:repeat(3,minmax(0,1fr))}.split{gap:22px;grid-template-columns:1fr 1.2fr}.hairgrid{grid-template-columns:1fr}}
+@media(max-width:800px){.filtergrid{grid-template-columns:repeat(3,minmax(0,1fr))}.split{gap:22px;grid-template-columns:1fr 1.2fr}.hairgrid{grid-template-columns:1fr}}
 @media(max-width:600px){.mast,main{width:calc(100% - 36px)}.mast{min-height:64px}.logo{font-size:1.55rem}nav{gap:15px}main{padding-top:24px}.gallery,.split{grid-template-columns:1fr}.gallery{gap:12px}.product-card{display:grid;grid-template-columns:33% 1fr;align-items:center}.product-card .art{height:137px}.product-card .bottle{scale:.66;margin:0}.card-copy{padding:13px}.card-copy h2{font-size:1.38rem}.filtergrid{grid-template-columns:1fr 1fr}.split .art{height:210px}.split .bottle{scale:1}.split{gap:16px}.panel{padding:17px}.results a{font-size:.9rem}.searchline{gap:6px}.searchline button{padding-inline:14px}.review{padding:15px}}
 
 .catalog-cover {
@@ -119,3 +119,5 @@ button:hover,.button:hover{background:#65331f}button:disabled{opacity:.65}
 .sort-control { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .sort-control select { width: auto; margin: 0; }
 .cover-links{margin-top:14px}.note{margin:0 0 14px}
+
+@media(min-width:601px){.gallery .art{height:170px}}
