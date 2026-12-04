@@ -1,9 +1,15 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { rating } from '../lib/data'
 export function Header({profile=false}) {
   return <header><div className="mast"><Link className="logo" href="/">Curl Crush ♡</Link><nav aria-label="Main navigation"><Link aria-current={profile?undefined:'page'} href="/">Products</Link><Link aria-current={profile?'page':undefined} href="/profile">Profile</Link></nav></div></header>
 }
 export function ProductArt({product:p}) {
+  if (p.bestsellerRank != null) {
+    return <div className="art product-photo">
+      <Image src={'/products/'+p.slug+'.webp'} alt={p.brand+' '+p.name} fill unoptimized />
+    </div>
+  }
   const words = p.name.split(' ')
   return <div aria-hidden="true" className={'art '+p.tone+' shape-'+p.type.toLowerCase()}><div className="bottle"><div className="cap"/><div className="bottle-label"><small>{p.brand}</small><b>{words.slice(0,2).join(' ')}</b><span>{p.type}</span></div></div></div>
 }
