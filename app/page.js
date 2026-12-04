@@ -16,6 +16,7 @@ export default async function Catalog({searchParams}) {
   const active = Object.fromEntries(filters.filter(([key,,opts])=>opts.includes(params[key])).map(([key])=>[key,params[key]]))
   const sort = typeof params.sort==='string' && Object.hasOwn(sortOptions,params.sort) ? params.sort : 'bestseller'
   const all = await db.product.findMany({where:{bestsellerRank:{not:null}},include:{reviews:{select:{stars:true}}},orderBy:{bestsellerRank:'asc'}})
+  const latest = await db.review.findMany({take:6,where:{product:{bestsellerRank:{not:null}}},orderBy:{updatedAt:'desc'},include:{profile:{select:{name:true}},product:{select:{slug:true,name:true,brand:true}}}})
   const fields = {pattern:'patterns',porosity:'porosities',density:'densities',tag:'tags'}
   const results = all.filter(p=>(p.name+' '+p.brand).toLowerCase().includes(q.toLowerCase()) && Object.entries(active).every(([key,v])=>key==='type'?p.type===v:p[fields[key]].includes(v)))
   if (sort==='name') results.sort((a,b) => alphabetical.compare(a.name,b.name))
@@ -38,6 +39,7 @@ export default async function Catalog({searchParams}) {
         <SortSelect value={sort} options={sortOptions}/>
       </form>
     </div>
-    {results.length ? <section className="gallery" aria-label="Product results">{results.map(p=><ProductCard key={p.slug} product={p}/>)}</section> : <p>Try another product name or loosen your filters.</p>}
+    <div className="catalog-layout"><div>{results.length ? <section className="gallery" aria-label="Product results">{results.map(p=><ProductCard key={p.slug} product={p}/>)}</section> : <p>Try another product name or loosen your filters.</p>}</div>
+    <aside className="latest" aria-label="Latest reviews"><h2>Latest reviews</h2>{latest.length?latest.map(r=><Link key={r.id} href={'/products/'+r.product.slug+'#reviews'} className="latest-item"><span className="score" aria-label={r.stars+' out of 5 stars'}>{'★'.repeat(r.stars)}{'☆'.repeat(5-r.stars)}</span><strong>{r.product.name}</strong><small>{r.product.brand}</small><p>{r.body.length>110?r.body.slice(0,110).trimEnd()+'…':r.body}</p><small>{r.profile.name} · {r.pattern} curls</small></Link>):<p className="muted">No reviews yet. Be the first!</p>}</aside></div>
   </main></>
 }
