@@ -21,7 +21,7 @@ export default async function Product({params,searchParams}) {
     {p.sourceUrl && <p className="muted">Product details sourced from <a href={p.sourceUrl}>Curl Warehouse</a>. Curl Crush doesn’t sell products.</p>}
   </section></div><section id="reviews"><div className="results"><h2>Reviews</h2><Link className="button" href={'/products/'+slug+'/review'}>{mine?'Edit your review':'Write a review'}</Link></div>
     {query.posted==='1'&&<p role="status">Your review is live. ♡</p>}
-    <div className="match"><h3>Curls like yours</h3>{profile?<p>{similar.length?rating(similar):'No matching reviews yet.'} · Matches at least two of your three hair traits.</p>:<p><Link href="/profile">Add your hair profile</Link> to see ratings from people with similar curls.</p>}</div>
+    <div className="match"><h3>Curls like yours</h3>{profile?<p>{similar.length?rating(similar):'No matching reviews yet.'} · Matches at least two of your three hair traits.</p>:<p><Link href="/profile">Join or log in</Link> to see ratings from people with similar curls.</p>}</div>
     {reviews.map(r=><article key={r.id} className="review"><strong>{r.profile.name}</strong> · <span className="score" aria-label={r.stars+' out of 5 stars'}>{'★'.repeat(r.stars)}{'☆'.repeat(5-r.stars)}</span><div className="muted">{hairText(r)}{profile&&similarity(profile,r)>=2?' · Similar curls':''}</div><p>{r.body}</p><div className="chips">{r.tags.map(t=><span key={t}>{t}</span>)}</div></article>)}{!reviews.length&&<p>Be the first to review {p.name}.</p>}
   </section></main></>
 }

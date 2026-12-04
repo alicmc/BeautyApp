@@ -26,7 +26,7 @@ export default async function Catalog({searchParams}) {
       <div className="cover-copy">
         <h1>Real reviews<br/><em>for real curls.</em></h1>
         <p>Not a store. Read honest reviews of 100 curl products, rated by people with hair like yours.</p>
-        <p className="cover-links"><Link className="button" href="/profile">Add your hair profile</Link></p>
+        <p className="cover-links"><Link className="button" href="/profile">Join and add your hair profile</Link></p>
       </div>
     </section>
     <form action="/" className="finder"><input type="hidden" name="sort" value={sort}/><div className="searchline"><label className="searchbox"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search products or brands" name="q" defaultValue={q} placeholder="Search products or brands"/></label><button>Search</button></div>

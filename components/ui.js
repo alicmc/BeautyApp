@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { rating } from '../lib/data'
-export function Header({profile=false}) {
-  return <header><div className="mast"><Link className="logo" href="/">Curl Crush ♡</Link><nav aria-label="Main navigation"><Link aria-current={profile?undefined:'page'} href="/">Products</Link><Link aria-current={profile?'page':undefined} href="/profile">Profile</Link></nav></div></header>
+import { currentProfile, rating } from '../lib/data'
+export async function Header({profile=false}) {
+  const me = await currentProfile()
+  return <header><div className="mast"><Link className="logo" href="/">Curl Crush ♡</Link><nav aria-label="Main navigation"><Link aria-current={profile?undefined:'page'} href="/">Products</Link><Link aria-current={profile?'page':undefined} href={me?.username?'/profile':'/login'}>{me?.username?'@'+me.username:'Log in'}</Link></nav></div></header>
 }
 export function ProductArt({product:p}) {
   if (p.bestsellerRank != null) {

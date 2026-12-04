@@ -24,6 +24,9 @@ model Product {
 model Profile {
   id          String @id @default(cuid())
   sessionHash String @unique
+  username     String? @unique
+  passwordHash String?
+  sessions     Session[]
   name        String
   pattern     String
   porosity    String
@@ -44,4 +47,11 @@ model Review {
   density     String
   updatedAt   DateTime @updatedAt
   @@unique([productSlug, profileId])
+}
+model Session {
+  tokenHash String @id
+  profileId String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@index([profileId])
 }

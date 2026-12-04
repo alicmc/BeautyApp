@@ -2,7 +2,7 @@
 import { randomBytes } from 'node:crypto'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { currentProfile, db, hash, cookieName } from '../lib/data'
+import { currentProfile, db, hash, cookieName, hashPassword, checkPassword } from '../lib/data'
 import { hairFields, tags } from '../lib/options.mjs'
 
 const value = (form,key) => String(form.get(key) ?? '').trim()
@@ -16,27 +16,78 @@ function getHair(form) {
   return data
 }
 
+const cookieOptions = {httpOnly:true,sameSite:'lax',path:'/',maxAge:60*60*24*30,secure:process.env.COOKIE_SECURE==='true'}
+const usernamePattern = /^[a-z0-9_]{3,30}$/
+async function startSession(profileId) {
+  const token = randomBytes(32).toString('hex')
+  await db.session.create({data:{tokenHash:hash(token),profileId}})
+  ;(await cookies()).set(cookieName, token, cookieOptions)
+}
+function afterAuth(form) {
+  const slug = value(form,'product')
+  return slug ? '/products/'+encodeURIComponent(slug)+'/review' : '/profile?saved=1'
+}
+
+export async function register(previous, form) {
+  const name = value(form,'name')
+  const username = value(form,'username').toLowerCase()
+  const password = String(form.get('password') ?? '')
+  const hair = getHair(form)
+  if (!name || name.length > 60 || !hair) return 'Enter a display name and choose all three hair traits.'
+  if (!usernamePattern.test(username)) return 'Usernames are 3–30 characters: letters, numbers and underscores.'
+  if (password.length < 8 || password.length > 200) return 'Choose a password of at least 8 characters.'
+  if (await db.profile.findUnique({where:{username}})) return 'That username is taken.'
+  const existing = await currentProfile()
+  const credentials = {name,username,passwordHash:hashPassword(password),...hair}
+  let profile
+  try {
+    profile = existing && !existing.username
+      ? await db.profile.update({where:{id:existing.id},data:credentials})
+      : await db.profile.create({data:{...credentials,sessionHash:hash(randomBytes(32).toString('hex'))}})
+  } catch {
+    return 'That username is taken.'
+  }
+  await startSession(profile.id)
+  redirect(afterAuth(form))
+}
+
+const failures = globalThis.curlCrushLoginFailures ??= new Map()
+export async function login(previous, form) {
+  const username = value(form,'username').toLowerCase()
+  const password = String(form.get('password') ?? '')
+  const recent = (failures.get(username) ?? []).filter(t=>Date.now()-t < 15*60*1000)
+  if (recent.length >= 8) return 'Too many attempts. Try again in a few minutes.'
+  const profile = username.length<=30 && password.length<=200 ? await db.profile.findUnique({where:{username}}) : null
+  if (!checkPassword(password, profile?.passwordHash) || !profile) {
+    failures.set(username,[...recent,Date.now()])
+    return 'Wrong username or password.'
+  }
+  failures.delete(username)
+  await startSession(profile.id)
+  redirect(afterAuth(form))
+}
+
+export async function logout() {
+  const jar = await cookies()
+  const token = jar.get(cookieName)?.value
+  if (token) await db.session.deleteMany({where:{tokenHash:hash(token)}})
+  jar.delete(cookieName)
+  redirect('/')
+}
+
 export async function saveProfile(previous, form) {
+  const existing = await currentProfile()
+  if (!existing?.username) return 'Log in or register to save your profile.'
   const name = value(form,'name')
   const hair = getHair(form)
   if (!name || name.length > 60 || !hair) return 'Enter a display name and choose all three hair traits.'
-  const existing = await currentProfile()
-  if (existing) {
-    await db.profile.update({where:{id:existing.id},data:{name,...hair}})
-  } else {
-    const token = randomBytes(32).toString('hex')
-    await db.profile.create({data:{name,...hair,sessionHash:hash(token)}})
-    const jar = await cookies()
-    jar.set(cookieName, token, {httpOnly:true,sameSite:'lax',path:'/',maxAge:60*60*24*365,secure:process.env.COOKIE_SECURE==='true'})
-  }
-  const slug = value(form,'product')
-  if (slug && await db.product.findUnique({where:{slug}})) redirect('/products/'+encodeURIComponent(slug)+'/review')
-  redirect('/profile?saved=1')
+  await db.profile.update({where:{id:existing.id},data:{name,...hair}})
+  redirect(afterAuth(form))
 }
 
 export async function saveReview(slug, previous, form) {
   const profile = await currentProfile()
-  if (!profile) redirect('/profile?product='+encodeURIComponent(slug))
+  if (!profile?.username) redirect('/profile?product='+encodeURIComponent(slug))
   if (!await db.product.findUnique({where:{slug}})) return 'This product is unavailable.'
   const stars = Number(form.get('stars'))
   const body = value(form,'body')

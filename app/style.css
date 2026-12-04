@@ -121,3 +121,5 @@ button:hover,.button:hover{background:#65331f}button:disabled{opacity:.65}
 .cover-links{margin-top:14px}.note{margin:0 0 14px}
 
 @media(min-width:601px){.gallery .art{height:170px}}
+
+.linklike{background:none;color:var(--clay);padding:0;min-height:0;text-decoration:underline;margin-top:12px}.linklike:hover{background:none;color:#65331f}
