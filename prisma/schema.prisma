@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+model Product {
+  slug        String @id
+  name        String
+  brand       String
+  type        String
+  tone        String
+  description String
+  ingredients String
+  patterns    Json
+  porosities  Json
+  densities   Json
+  tags        Json
+  sourceUrl      String?
+  bestsellerRank Int?
+  reviews     Review[]
+}
+model Profile {
+  id          String @id @default(cuid())
+  sessionHash String @unique
+  username     String? @unique
+  passwordHash String?
+  sessions     Session[]
+  name        String
+  pattern     String
+  porosity    String
+  density     String
+  reviews     Review[]
+}
+model Review {
+  id          String @id @default(cuid())
+  productSlug String
+  product     Product @relation(fields: [productSlug], references: [slug])
+  profileId   String
+  profile     Profile @relation(fields: [profileId], references: [id])
+  stars       Int
+  body        String
+  tags        Json
+  pattern     String
+  porosity    String
+  density     String
+  updatedAt   DateTime @updatedAt
+  @@unique([productSlug, profileId])
+}
+model Session {
+  tokenHash String @id
+  profileId String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@index([profileId])
+}

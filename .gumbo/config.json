@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "name": "Curl Crush",
+      "command": "(test -x node_modules/.bin/next || npm ci) && npm run setup && npm run build && npm start -- --hostname 127.0.0.1 --port $GUMBO_PORT",
+      "description": "Build and open Curl Crush with the local product database",
+      "url": "http://127.0.0.1:$GUMBO_PORT",
+      "default": true
+    }
+  ]
+}
