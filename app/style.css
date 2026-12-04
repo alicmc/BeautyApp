@@ -172,9 +172,6 @@ button:hover,.button:hover{background:#65331f}button:disabled{opacity:.65}
 @keyframes drop-in{from{opacity:0;transform:translateY(-4px)}}
 @media(max-width:600px){.filterbar{position:relative;gap:6px}.dropdown{position:static}.drop-menu{left:0;right:0;width:auto;max-width:none}.drop-toggle{min-height:38px;padding:0 12px}}
 
-/* Search bar "look here" nudge: a warm color wash, played once when it first scrolls into view */
-.searchbox.nudge{animation:search-wash 2.4s ease-in-out}
-.searchbox.nudge span{animation:search-icon 2.4s ease-in-out}
-@keyframes search-wash{0%,100%{background:#fffcf7;border-color:var(--line)}25%,60%{background:#f6dccb;border-color:var(--clay)}}
-@keyframes search-icon{0%,100%{color:inherit}25%,60%{color:var(--clay)}}
+/* Page background warms as the search bar scrolls into view (--tint 0–1 is set by SearchBox) */
+body,header{background:color-mix(in srgb,#f2cfb8 calc(var(--tint,0) * 100%),var(--shell));transition:background-color .3s ease-out}
 @media(prefers-reduced-motion:reduce){.drop-menu{animation:none}}
