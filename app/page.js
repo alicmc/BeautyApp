@@ -3,6 +3,7 @@ import { Header, ProductRow, ReviewQuote } from '../components/ui'
 import { SortSelect } from '../components/sort-select'
 import { LiveForm } from '../components/live-form'
 import { FilterPanel } from '../components/filter-panel'
+import { SearchBox } from '../components/search-box'
 import { db } from '../lib/data'
 import { patterns, levels, tags, types } from '../lib/options.mjs'
 const filters = [['type','Product type',types],['pattern','Curl pattern',patterns],['porosity','Porosity',levels],['density','Density',levels],['tag','Tags',tags]]
@@ -65,7 +66,7 @@ export default async function Catalog({searchParams}) {
         <div className="rows">{topRated.length?topRated.map((p,i)=><ProductRow key={p.slug} product={p} rank={i+1}/>):<p className="muted">Ratings will show up here.</p>}</div></aside>}
     </div>
     <h2 className="section-title browse-title" id="browse">{browsing?'Search results':'Browse all products'}</h2>
-    <LiveForm auto className="finder"><input type="hidden" name="sort" value={requested ?? ''}/><div className="searchline"><label className="searchbox"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search products or brands" name="q" defaultValue={q} placeholder="Search products or brands"/></label><button>Search</button></div>
+    <LiveForm auto className="finder"><input type="hidden" name="sort" value={requested ?? ''}/><div className="searchline"><SearchBox defaultValue={q} quiet={browsing}/><button>Search</button></div>
     <FilterPanel filters={filters} active={active}/></LiveForm>
     <div className="results"><h2>{results.length} {results.length===1?'product':'products'}</h2>{browsing&&<Link href="/" scroll={false}>Clear search &amp; filters</Link>}
       <LiveForm>

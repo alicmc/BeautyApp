@@ -14,7 +14,6 @@ textarea{resize:vertical}label,legend{font-weight:600}label>input,label>textarea
 button,.button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:var(--clay);color:white;border:0;border-radius:5px;font-weight:650;min-height:44px;padding:10px 22px;text-decoration:none}
 button:hover,.button:hover{background:#65331f}button:disabled{opacity:.65}
 .searchline,.results{display:flex;align-items:center;gap:12px}.searchbox{display:flex;align-items:center;flex:1;min-width:0;border-radius:5px;background:var(--soft);padding-left:14px}.searchbox span{font-size:1.65rem}.searchbox input[type=search]{background:transparent;border:0;margin:0}
-.filters{margin-top:12px}.filters summary,.ingredients summary{cursor:pointer;font-weight:650;color:var(--clay);width:fit-content;padding:8px 0}.filtergrid,.hairgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:8px 0 18px}
 .results{justify-content:space-between;margin:23px 0 14px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
 .product-card{display:block;color:inherit;text-decoration:none;background:#fffcf7;border:1px solid var(--line);border-radius:6px;overflow:hidden}.product-card:hover{border-color:#967661}.card-copy{padding:12px 14px 14px}.card-copy h2{font-size:1.1rem;margin:4px 0}.score,.back{color:var(--clay);font-weight:600}.back{display:inline-block;margin:0 0 24px}.muted{color:#67584d;font-size:.93rem}
 .art {
@@ -146,22 +145,36 @@ button:hover,.button:hover{background:#65331f}button:disabled{opacity:.65}
 .pager a:hover{border-color:#967661}.pager a[aria-current=page]{background:var(--clay);color:#fff;border-color:var(--clay)}.pager>span[aria-disabled]{color:#a8998c;background:transparent}.pager .gap{color:#67584d}
 @media(max-width:600px){.pager a,.pager>span[aria-disabled]{min-width:36px;height:38px;padding:0 9px}}
 
-.filter-hint{margin:2px 0 10px;font-size:.9rem}.chipgroup{margin:0 0 14px}.chipgroup legend{font-weight:650;font-size:.9rem;margin-bottom:6px}
 .chipset{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-block;margin:0}.chip input{position:absolute;opacity:0;width:1px;height:1px}
 .chip span{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:#fffcf7;cursor:pointer;font-size:.92rem}
 .chip:hover span{border-color:#967661}.chip input:checked+span{background:var(--clay);border-color:var(--clay);color:#fff}.chip input:focus-visible+span{outline:2px solid var(--clay);outline-offset:2px}
 
 .top-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:44px;align-items:start}.top-layout.solo{grid-template-columns:1fr}.top-layout aside{padding-top:12px}
 @media(max-width:900px){.top-layout{grid-template-columns:1fr;gap:12px}}
-.filters{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:#fffcf7;padding:0 16px}
-.filters summary{display:flex;align-items:center;gap:8px;padding:12px 0;list-style:none}.filters summary::-webkit-details-marker{display:none}
-.filters summary::after{content:'▾';margin-left:auto;color:#967661;transition:transform .15s}.filters[open] summary::after{transform:rotate(180deg)}
 .badge{background:var(--clay);color:#fff;border-radius:99px;font-size:.78rem;min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 6px}
-.filters[open] summary{border-bottom:1px solid var(--line)}.filter-hint{margin:10px 0 4px;font-size:.88rem}
-.chipgroup{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:start;border:0;padding:10px 0;margin:0;border-top:1px solid #eee3d5;min-width:0}
-.chipgroup:first-of-type{border-top:0}.chipgroup legend{float:left;width:110px;padding:6px 0;font-size:.85rem;font-weight:650;color:#67584d}
-.chipgroup legend+.chipset{margin-left:120px}.chipgroup{display:block}
-.chipset{gap:6px}.chip span{min-height:30px;padding:0 12px;font-size:.86rem;background:#f6eee3;border-color:transparent}
+
+/* Filter dropdowns: one per filter type */
+.filterbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.dropdown{position:relative}
+.drop-toggle{min-height:40px;padding:0 14px;gap:8px;background:#fffcf7;color:var(--ink);border:1px solid var(--line);border-radius:99px;font-weight:600;font-size:.92rem}
+.drop-toggle:hover{background:#f6eee3;border-color:#967661}
+.drop-toggle.on{border-color:var(--clay);color:var(--clay);background:#f8ece4}
+.drop-toggle[aria-expanded=true]{border-color:var(--clay);background:#f6eee3}
+.drop-toggle .caret{font-size:.8rem;color:#967661;transition:transform .15s}.drop-toggle[aria-expanded=true] .caret{transform:rotate(180deg)}
+.drop-menu{position:absolute;z-index:20;top:calc(100% + 6px);left:0;width:max-content;min-width:220px;max-width:min(380px,calc(100vw - 36px));margin:0;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fffcf7;box-shadow:0 12px 30px #3529211f;animation:drop-in .14s ease-out}
+.drop-menu[hidden]{display:none}
+.drop-menu legend{float:left;width:100%;padding:0;margin-bottom:10px;font-size:.88rem;font-weight:650}.drop-menu legend .muted{font-weight:400;font-size:.85rem}
+.drop-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid #eee3d5}
+.drop-foot .linklike{margin:0;font-size:.88rem}.drop-foot .linklike:disabled{opacity:.4;cursor:default;text-decoration:none}
+.drop-done{min-height:34px;padding:0 16px;font-size:.88rem}
+.chipset{gap:6px;clear:both}.chip span{min-height:32px;padding:0 12px;font-size:.88rem;background:#f6eee3;border-color:transparent}
 .chip:hover span{background:#eadbc9;border-color:transparent}.chip input:checked+span{background:var(--clay);color:#fff}
-@media(max-width:600px){.chipgroup legend{float:none;width:auto;padding:0 0 6px}.chipgroup legend+.chipset{margin-left:0}}
-.filters summary{width:auto}
+@keyframes drop-in{from{opacity:0;transform:translateY(-4px)}}
+@media(max-width:600px){.filterbar{position:relative;gap:6px}.dropdown{position:static}.drop-menu{left:0;right:0;width:auto;max-width:none}.drop-toggle{min-height:38px;padding:0 12px}}
+
+/* Search bar "look here" nudge: a warm color wash, played once when it first scrolls into view */
+.searchbox.nudge{animation:search-wash 2.4s ease-in-out}
+.searchbox.nudge span{animation:search-icon 2.4s ease-in-out}
+@keyframes search-wash{0%,100%{background:#fffcf7;border-color:var(--line)}25%,60%{background:#f6dccb;border-color:var(--clay)}}
+@keyframes search-icon{0%,100%{color:inherit}25%,60%{color:var(--clay)}}
+@media(prefers-reduced-motion:reduce){.drop-menu{animation:none}}
