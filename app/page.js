@@ -6,6 +6,7 @@ import { patterns, levels, tags, types } from '../lib/options.mjs'
 const filters = [['type','Product type',types],['pattern','Curl pattern',patterns],['porosity','Porosity',levels],['density','Density',levels],['tag','Tags',tags]]
 const sortOptions = {bestseller:'Most popular', name:'Product name A–Z', brand:'Brand A–Z', rating:'Highest rated'}
 const alphabetical = new Intl.Collator('en', {sensitivity:'base',numeric:true})
+const pageSize = 20
 function average(product) {
   return product.reviews.length ? product.reviews.reduce((sum,r) => sum+r.stars,0)/product.reviews.length : 0
 }
@@ -18,13 +19,27 @@ export default async function Catalog({searchParams}) {
   const all = await db.product.findMany({where:{bestsellerRank:{not:null}},include:{reviews:{select:{stars:true}}},orderBy:{bestsellerRank:'asc'}})
   const listed = {product:{bestsellerRank:{not:null}}}
   const latest = await db.review.findMany({take:6,where:listed,orderBy:{updatedAt:'desc'},include:{profile:{select:{name:true}},product:{select:{slug:true,name:true,brand:true}}}})
-  const topRated = all.filter(p=>p.reviews.length).sort((a,b) => average(b)-average(a) || b.reviews.length-a.reviews.length).slice(0,5)
+  // Weighted toward 3.5 stars so a couple of 5-star reviews don't outrank well-reviewed products.
+  const weighted = p => (p.reviews.reduce((sum,r)=>sum+r.stars,0)+3.5*3)/(p.reviews.length+3)
+  const topRated = all.filter(p=>p.reviews.length).sort((a,b) => weighted(b)-weighted(a) || b.reviews.length-a.reviews.length).slice(0,5)
   const [reviewCount,reviewerCount] = await Promise.all([db.review.count({where:listed}),db.review.findMany({where:listed,distinct:['profileId'],select:{profileId:true}}).then(r=>r.length)])
   const fields = {pattern:'patterns',porosity:'porosities',density:'densities',tag:'tags'}
   const results = all.filter(p=>(p.name+' '+p.brand).toLowerCase().includes(q.toLowerCase()) && Object.entries(active).every(([key,v])=>key==='type'?p.type===v:p[fields[key]].includes(v)))
   if (sort==='name') results.sort((a,b) => alphabetical.compare(a.name,b.name))
   if (sort==='brand') results.sort((a,b) => alphabetical.compare(a.brand,b.brand) || alphabetical.compare(a.name,b.name))
   if (sort==='rating') results.sort((a,b) => average(b)-average(a) || b.reviews.length-a.reviews.length)
+  const pages = Math.max(1,Math.ceil(results.length/pageSize))
+  const page = Math.min(pages,Math.max(1,Number.parseInt(params.page,10)||1))
+  const visible = results.slice((page-1)*pageSize,page*pageSize)
+  const href = n => {
+    const query = new URLSearchParams()
+    if (q) query.set('q',q)
+    for (const [key,value] of Object.entries(active)) query.set(key,value)
+    if (sort!=='bestseller') query.set('sort',sort)
+    if (n>1) query.set('page',n)
+    return (query.size ? '/?'+query : '/')+'#browse'
+  }
+  const shown = [...new Set([1,page-1,page,page+1,pages])].filter(n=>n>=1&&n<=pages).sort((a,b)=>a-b)
   const browsing = q || Object.keys(active).length>0
   return <><Header/><main>
     <section className="intro">
@@ -48,6 +63,11 @@ export default async function Catalog({searchParams}) {
         <SortSelect value={sort} options={sortOptions}/>
       </form>
     </div>
-    {results.length ? <section className="rows" aria-label="Product results">{results.map(p=><ProductRow key={p.slug} product={p}/>)}</section> : <p>Try another product name or loosen your filters.</p>}
+    {results.length ? <section className="rows" aria-label="Product results">{visible.map(p=><ProductRow key={p.slug} product={p}/>)}</section> : <p>Try another product name or loosen your filters.</p>}
+    {pages>1 && <nav className="pager" aria-label="Pagination">
+      {page>1 ? <Link href={href(page-1)} rel="prev">‹ Previous</Link> : <span aria-disabled="true">‹ Previous</span>}
+      {shown.map((n,i)=><span key={n}>{i>0&&n-shown[i-1]>1&&<span className="gap">…</span>}<Link href={href(n)} aria-current={n===page?'page':undefined}>{n}</Link></span>)}
+      {page<pages ? <Link href={href(page+1)} rel="next">Next ›</Link> : <span aria-disabled="true">Next ›</span>}
+    </nav>}
   </main></>
 }

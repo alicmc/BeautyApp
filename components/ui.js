@@ -30,7 +30,6 @@ export function ProductRow({product:p,rank}) {
   return <Link href={'/products/'+p.slug} className="row">
     {rank!=null&&<span className="row-rank" aria-label={'Number '+rank}>{rank}</span>}
     <Thumb product={p}/>
-    <span className="row-copy"><b>{p.name}</b><small>{p.brand} · {p.type}</small></span>
-    <span className="row-score">{rating(p.reviews)}</span>
+    <span className="row-copy"><b>{p.name}</b><small>{p.brand} · {p.type}</small><span className="row-score">{rating(p.reviews)}</span></span>
   </Link>
 }
